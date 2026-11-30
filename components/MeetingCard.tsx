@@ -8,9 +8,11 @@ interface MeetingCardProps {
   meeting: SacramentMeeting;
   /** Marks the card for the most recent Sunday. */
   isCurrent?: boolean;
+  /** Show Edit and Delete. Only true for a signed-in leader. */
+  canManage?: boolean;
 }
 
-export default function MeetingCard({ meeting, isCurrent = false }: MeetingCardProps) {
+export default function MeetingCard({ meeting, isCurrent = false, canManage = false }: MeetingCardProps) {
   const short = formatShortDate(meeting.date);
   const speakerCount = meeting.speakers.filter((s) => s.type === 'speaker').length;
   const musicalCount = meeting.speakers.filter((s) => s.type === 'musical-number').length;
@@ -68,16 +70,18 @@ export default function MeetingCard({ meeting, isCurrent = false }: MeetingCardP
           </div>
         </dl>
 
-        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-3 print:hidden">
-          <Link
-            href={`/meetings/${meeting.id}/edit`}
-            aria-label={`Edit meeting for ${formatMeetingDate(meeting.date)}`}
-            className="rounded-md border border-brand px-3 py-1 text-sm font-medium text-brand hover:bg-brand-light"
-          >
-            Edit
-          </Link>
-          <DeleteMeetingButton id={meeting.id} label={formatMeetingDate(meeting.date)} />
-        </div>
+        {canManage && (
+          <div className="relative z-10 mt-3 flex flex-wrap items-center gap-3 print:hidden">
+            <Link
+              href={`/meetings/${meeting.id}/edit`}
+              aria-label={`Edit meeting for ${formatMeetingDate(meeting.date)}`}
+              className="rounded-md border border-brand px-3 py-1 text-sm font-medium text-brand hover:bg-brand-light"
+            >
+              Edit
+            </Link>
+            <DeleteMeetingButton id={meeting.id} label={formatMeetingDate(meeting.date)} />
+          </div>
+        )}
       </div>
     </article>
   );

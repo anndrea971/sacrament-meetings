@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -15,6 +16,13 @@ const FEATURES = [
     body: 'Members can open this week’s program or any past one and print a clean copy.',
   },
 ];
+
+export const metadata: Metadata = {
+  // "absolute" skips the "| Sacrament Meeting Planner" template on the home page.
+  title: { absolute: 'Sacrament Meeting Planner | Maple Grove Ward' },
+  description:
+    'View this week’s sacrament meeting program, browse past meetings, and print a clean copy for Sunday.',
+};
 
 export default function Home() {
   return (

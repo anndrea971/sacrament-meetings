@@ -16,13 +16,42 @@ const lora = Lora({
   display: 'swap',
 });
 
+const SITE_NAME = 'Sacrament Meeting Planner';
+const SITE_DESCRIPTION =
+  'Plan, review, and print sacrament meeting programs for your ward or branch.';
+
+// Absolute URLs for the Open Graph image need a base. Vercel provides these variables.
+function getSiteUrl(): string {
+  if (process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return 'http://localhost:3000';
+}
+
+// Site-wide defaults. Pages override the title and description with their own metadata.
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
+  applicationName: SITE_NAME,
   title: {
-    default: 'Sacrament Meeting Planner',
-    template: '%s | Sacrament Meeting Planner',
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    'Plan, review, and print sacrament meeting programs for your ward or branch.',
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

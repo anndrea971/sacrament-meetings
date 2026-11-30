@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import MeetingForm from '@/components/MeetingForm';
 import { updateMeeting } from '@/lib/actions';
 import { meetingToFormValues } from '@/lib/meeting-form';
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 async function EditMeetingForm({ params }: Pick<PageProps<'/meetings/[id]/edit'>, 'params'>) {
+  await connection();
   const { id } = await params;
 
   // Same rule as the rest of the app: ids are whole numbers.

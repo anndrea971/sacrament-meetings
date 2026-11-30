@@ -1,4 +1,4 @@
-import { neon } from '@neondatabase/serverless';
+import { getSql } from './db';
 import { getMostRecentSunday } from './dates';
 import type { Hymn, MeetingType, SacramentMeeting, SpeakerItem, WardBusinessItem } from './types';
 
@@ -29,16 +29,6 @@ interface MeetingRow {
   speakers: SpeakerItem[] | null;
   closing_hymn: Hymn;
   closing_prayer: string;
-}
-
-function getSql() {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error(
-      'DATABASE_URL is not set. Run "vercel env pull .env.local" and restart the dev server.',
-    );
-  }
-  return neon(url);
 }
 
 function toMeeting(row: MeetingRow): SacramentMeeting {

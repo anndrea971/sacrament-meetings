@@ -1,14 +1,18 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { connection } from 'next/server';
+import { auth } from '@/auth';
 import MeetingCard from '@/components/MeetingCard';
 import MeetingSearch from '@/components/MeetingSearch';
+import NewMeetingLink from '@/components/NewMeetingLink';
 import Pagination from '@/components/Pagination';
 import { getMostRecentSunday } from '@/lib/dates';
 import { MEETINGS_PER_PAGE, getMeetingsPage } from '@/lib/meetings-db';
 
 export const metadata: Metadata = {
   title: 'All Meetings',
+  description:
+    'Browse every planned sacrament meeting program, search by speaker or presiding leader, and open a printable copy.',
 };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -18,6 +22,7 @@ function firstValue(value: string | string[] | undefined): string {
 }
 
 async function MeetingResults({ searchParams }: { searchParams: SearchParams }) {
+  await connection();
   const params = await searchParams;
   const query = firstValue(params.query);
   const requestedPage = Number.parseInt(firstValue(params.page), 10);
@@ -27,6 +32,8 @@ async function MeetingResults({ searchParams }: { searchParams: SearchParams }) 
     page: Number.isNaN(requestedPage) ? 1 : requestedPage,
   });
   const currentSunday = getMostRecentSunday();
+  // Edit and Delete buttons are only for a signed-in leader. The server actions check again.
+  const canManage = Boolean((await auth())?.user);
 
   if (meetings.length === 0) {
     return (
@@ -48,7 +55,11 @@ async function MeetingResults({ searchParams }: { searchParams: SearchParams }) 
       <ul className="mt-4 space-y-4">
         {meetings.map((meeting) => (
           <li key={meeting.id}>
-            <MeetingCard meeting={meeting} isCurrent={meeting.date === currentSunday} />
+            <MeetingCard
+              meeting={meeting}
+              isCurrent={meeting.date === currentSunday}
+              canManage={canManage}
+            />
           </li>
         ))}
       </ul>
@@ -64,12 +75,9 @@ export default function MeetingsPage({ searchParams }: PageProps<'/meetings'>) {
         <h1 id="meetings-heading" className="text-3xl font-semibold">
           Sacrament Meetings
         </h1>
-        <Link
-          href="/meetings/new"
-          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
-        >
-          New meeting
-        </Link>
+        <Suspense fallback={null}>
+          <NewMeetingLink />
+        </Suspense>
       </div>
       <p className="mt-2 mb-6 text-muted">
         Select a Sunday to view the full program. Newest meetings are listed first.

@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import NavLinks, { type NavItem } from './NavLinks';
 import CurrentDate from './CurrentDate';
+import AuthStatus from './AuthStatus';
 
 const WARD_NAME = 'Maple Grove Ward';
 
@@ -24,7 +25,12 @@ export default function Header() {
             </Suspense>
           </p>
         </div>
-        <NavLinks items={NAV_ITEMS} ariaLabel="Main navigation" />
+        <div className="flex flex-wrap items-center gap-4">
+          <NavLinks items={NAV_ITEMS} ariaLabel="Main navigation" />
+          <Suspense fallback={<span className="inline-block h-8 w-20" aria-hidden="true" />}>
+            <AuthStatus />
+          </Suspense>
+        </div>
       </div>
     </header>
   );

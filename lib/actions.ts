@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { auth } from '@/auth';
 import { isIsoDate } from './dates';
 import {
   UNIQUE_VIOLATION,
@@ -199,7 +200,19 @@ function duplicateDateState(values: FormValues): FormState {
 // Server Actions
 // ---------------------------------------------------------------------------
 
+/**
+ * Anyone can send a request straight to a Server Action, even if the button is hidden,
+ * so every mutation checks for a signed-in leader first.
+ */
+async function requireLeader(): Promise<void> {
+  const session = await auth();
+  if (!session?.user) {
+    redirect('/login');
+  }
+}
+
 export async function createMeeting(_prevState: FormState, formData: FormData): Promise<FormState> {
+  await requireLeader();
   const parsed = parseMeetingForm(formData);
   if (!parsed.ok) {
     return parsed.state;
@@ -225,6 +238,7 @@ export async function updateMeeting(
   _prevState: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  await requireLeader();
   const parsed = parseMeetingForm(formData);
   if (!parsed.ok) {
     return parsed.state;
@@ -255,6 +269,7 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+  await requireLeader();
   if (!Number.isSafeInteger(id) || id < 1) {
     throw new Error('Could not delete the meeting. Please try again.');
   }
